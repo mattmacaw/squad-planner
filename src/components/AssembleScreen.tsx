@@ -33,6 +33,12 @@ export function AssembleScreen({ result, playersById }: Props) {
         ) : null}
       </div>
 
+      {tie && !noGroupPossible && (
+        <ul aria-label="Recommendation">
+          <WarningStrip note={tie} />
+        </ul>
+      )}
+
       <div className="flex gap-3 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible" role="group" aria-label="Game modes">
         {modes.map((m) => (
           <GameModeTile
@@ -46,11 +52,23 @@ export function AssembleScreen({ result, playersById }: Props) {
         ))}
       </div>
 
-      {tie && !noGroupPossible && (
-        <ul aria-label="Recommendation">
-          <WarningStrip note={tie} />
-        </ul>
+      {/* Who can't join the selected mode — right under the tiles. */}
+      {active && onlineCount > 0 && !noGroupPossible && active.excluded.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h2 className="font-display text-xl font-bold tracking-wide text-offline uppercase">
+            Can't join {MODES[active.mode].label}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {active.excluded.map((e) => {
+              const p = playersById[e.playerId];
+              return p ? (
+                <CantJoinCard key={e.playerId} player={p} reason={exclusionText(p, active.mode, e.reason)} />
+              ) : null;
+            })}
+          </ul>
+        </div>
       )}
+
 
       {active && onlineCount > 0 && !noGroupPossible && (
         <section aria-labelledby="lineup-heading" className="flex flex-col gap-4">
@@ -82,18 +100,6 @@ export function AssembleScreen({ result, playersById }: Props) {
               { quips: true },
             )}
           />
-
-          {active.excluded.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h3 className="font-display text-xl font-bold tracking-wide text-offline uppercase">Can't join</h3>
-              <ul className="flex flex-wrap gap-2">
-                {active.excluded.map((e) => {
-                  const p = playersById[e.playerId];
-                  return p ? <CantJoinCard key={e.playerId} player={p} reason={exclusionText(p, active.mode, e.reason)} /> : null;
-                })}
-              </ul>
-            </div>
-          )}
         </section>
       )}
     </div>
