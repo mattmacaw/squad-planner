@@ -81,9 +81,11 @@ export interface ModeConfig {
    * Only 5v5 Role Queue does by default (spec section 7).
    */
   roleQueue?: Record<Role, number>;
-  /**
-   * Lower = preferred when everything else ties. Mystery Heroes is always
-   * last (user decision).
-   */
+  /** Lower = preferred when everything else ties. */
   rank: number;
+  /**
+   * Squads in this mode always rank below every other mode, whatever the
+   * ranking priority (Mystery Heroes — user decision).
+   */
+  alwaysLast?: boolean;
 }

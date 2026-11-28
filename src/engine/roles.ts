@@ -15,6 +15,8 @@ export interface RoleSlot {
   playerId: string;
   role: Role | null;
   status: SlotStatus;
+  /** True when the player has a preferred role in this mode and this isn't it. */
+  missedPreference: boolean;
 }
 
 export interface RoleAssignment {
@@ -62,13 +64,19 @@ function slotFor(player: Player, mode: ModeId, role: Role, weights: Weights): { 
   }
 
   // Missed role preference: only when the assigned role isn't one they prefer.
+  let missedPreference = false;
   if (!PREFERRED.includes(willingness)) {
     const prefs = ROLES.map((r) => roleWillingness(player, mode, r));
-    if (prefs.includes('strongly-preferred')) cost += weights.roleStronglyPreferredMissed;
-    else if (prefs.includes('preferred')) cost += weights.rolePreferredMissed;
+    if (prefs.includes('strongly-preferred')) {
+      cost += weights.roleStronglyPreferredMissed;
+      missedPreference = true;
+    } else if (prefs.includes('preferred')) {
+      cost += weights.rolePreferredMissed;
+      missedPreference = true;
+    }
   }
 
-  return { slot: { playerId: player.id, role, status }, cost };
+  return { slot: { playerId: player.id, role, status, missedPreference }, cost };
 }
 
 /**
@@ -90,7 +98,7 @@ export function assignRoles(
   if (!queue) {
     return [
       {
-        slots: players.map((p) => ({ playerId: p.id, role: null, status: 'flex' })),
+        slots: players.map((p) => ({ playerId: p.id, role: null, status: 'flex', missedPreference: false })),
         openSlots: null,
         cost: 0,
       },

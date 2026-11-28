@@ -23,8 +23,6 @@ export const WEIGHTS = {
   roleStronglyPreferredMissed: 20,
   rolePreferredMissed: 8,
 
-  /** Mystery Heroes is ranked below the other modes. */
-  mysteryHeroesPenalty: 20,
   /** Sairussy-style last-resort participation. */
   lastResort: 30,
 } as const;

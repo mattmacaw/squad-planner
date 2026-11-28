@@ -24,6 +24,7 @@ export const MODES: Record<ModeId, ModeConfig> = {
     capacity: 5,
     // Always bottom of the list: nobody really cares about it except Goog.
     rank: 2,
+    alwaysLast: true,
   },
 };
 
