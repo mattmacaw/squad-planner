@@ -12,6 +12,11 @@ export const WEIGHTS = {
 
   /** Player assigned a role they're reluctant to play. */
   roleReluctant: 25,
+  /**
+   * Player placed in a role they must never be auto-assigned (Luvios/tank).
+   * Large, so any alternative — including leaving the slot open — wins.
+   */
+  roleNoAutoAssign: 40,
   /** Player assigned a role whose willingness is unknown (unconfirmed). */
   roleUnknown: 10,
   /** Player not assigned their (strongly) preferred role. */
