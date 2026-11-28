@@ -1,0 +1,12 @@
+node_modules
+dist
+*.tsbuildinfo
+.vite
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# Private reference material — contains game artwork and friends' in-game names.
+# Kept locally, never pushed to the public repo.
+/references/
+/Overwatch_Squad_Planner_Specification.docx

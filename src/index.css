@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+/* Colour tokens from spec 11.3 (approximate). Styling pass comes in step 9. */
+@theme {
+  --color-nav: #101626;
+  --color-panel: #1b2336;
+  --color-panel-2: #26354e;
+  --color-atmosphere: #94a3c2;
+  --color-text-dark: #f5f6fa;
+  --color-text-light: #1b2336;
+  --color-active: #0067b7;
+  --color-highlight: #00e5ff;
+  --color-online: #80d500;
+  --color-warning: #ff7929;
+  --color-offline: #778092;
+}
+
+body {
+  background: var(--color-nav);
+  color: var(--color-text-dark);
+}
