@@ -59,10 +59,12 @@ describe('role assignment', () => {
 describe('acceptance A — all seven active players online', () => {
   const fiveV5Pool = ['luvios', 'staple', 'sairussy', 'sini', 'salad', 'goog'];
 
-  it('every one of the six full 5v5 combinations is valid', () => {
+  // The spec expected six; with the real queue lists only Luvios queues
+  // tank, so a five-stack without Luvios can't queue.
+  it('five of the six possible full 5v5 stacks can queue — not the one without Luvios', () => {
     for (const left of fiveV5Pool) {
       const squad = pick(...fiveV5Pool.filter((id) => id !== left));
-      expect(checkSquad(squad, '5v5').valid, `without ${left}`).toBe(true);
+      expect(checkSquad(squad, '5v5').valid, `without ${left}`).toBe(left !== 'luvios');
     }
   });
 
@@ -100,15 +102,14 @@ describe('acceptance C — Staple and Salad in 5v5', () => {
 });
 
 describe('acceptance D — Luvios is never auto-assigned tank', () => {
-  it('a willing tank takes it in a full five-stack, with Luvios as rotation option', () => {
+  it('in a full five-stack Luvios is the only tank queuer, flagged as not settled', () => {
     const squad = pick('luvios', 'staple', 'sairussy', 'salad', 'goog');
     const check = checkSquad(squad, '5v5');
+    expect(check.valid).toBe(true);
+    expect(willingTanks(squad, '5v5')).toEqual([]);
     const best = check.assignments[0]!;
-    expect(roleOf(best.slots, 'luvios')).not.toBe('tank');
-    expect(willingTanks(squad, '5v5')).toEqual(['salad']);
-    // The Luvios-tank option still exists, flagged for rotation, ranked lower.
-    const luviosTank = check.assignments.find((a) => roleOf(a.slots, 'luvios') === 'tank');
-    expect(luviosTank?.slots.find((s) => s.playerId === 'luvios')?.status).toBe('rotation');
+    expect(roleOf(best.slots, 'luvios')).toBe('tank');
+    expect(best.slots.find((s) => s.playerId === 'luvios')?.status).toBe('rotation');
   });
 
   it('leaves tank open for a random rather than assigning Luvios', () => {

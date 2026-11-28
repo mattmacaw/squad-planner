@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { PanelRightClose, PanelRightOpen, Users, X } from 'lucide-react';
 import { ROSTER } from './data/roster';
-import { MODES } from './config/modes';
-import { recommend } from './engine';
+import { assemble } from './engine';
 import { availabilityReducer, initialAvailability, selectedPlayers, type AvailabilityAction } from './state/availability';
 import { SocialPanel } from './components/SocialPanel';
+import { AssembleScreen } from './components/AssembleScreen';
+import { CombinationsScreen } from './components/CombinationsScreen';
+
+type Screen = 'assemble' | 'combinations';
+const SCREENS: { id: Screen; label: string }[] = [
+  { id: 'assemble', label: 'Assemble' },
+  { id: 'combinations', label: 'Combinations' },
+];
 
 export default function App() {
   const players = ROSTER;
@@ -19,9 +26,11 @@ export default function App() {
   // Stable, so the drawer's focus/Escape effect doesn't re-run on every toggle.
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
+  const [screen, setScreen] = useState<Screen>('assemble');
+  const playersById = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
   const selected = useMemo(() => selectedPlayers(players, availability), [players, availability]);
   // Recalculates immediately on every availability change.
-  const recommendation = useMemo(() => recommend(selected), [selected]);
+  const assembled = useMemo(() => assemble(selected), [selected]);
 
   const panelProps = {
     players,
@@ -32,9 +41,27 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-dvh flex-col">
       <header className="flex h-14 items-center bg-nav px-4">
-        <span className="font-display text-xl font-bold tracking-wide uppercase italic">Squad Planner</span>
+        <span className="hidden font-display text-xl font-bold tracking-wide uppercase italic sm:block">
+          Squad Planner
+        </span>
+        {/* Temporary tabs; the full angular navigation comes in the styling pass. */}
+        <nav aria-label="Main" className="flex h-full sm:ml-8">
+          {SCREENS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-current={screen === s.id ? 'page' : undefined}
+              onClick={() => setScreen(s.id)}
+              className={`h-full px-4 font-display text-lg font-bold tracking-wide uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-highlight ${
+                screen === s.id ? 'bg-active text-text-dark' : 'text-text-dark/70 hover:text-text-dark'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </nav>
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -46,17 +73,24 @@ export default function App() {
         </button>
       </header>
 
-      <div className="flex flex-1">
-        <main className="flex-1 bg-gradient-to-br from-panel-2 to-nav p-6 md:p-10">
-          <ResultsPreview recommendation={recommendation} selectedCount={selected.length} />
-          <p className="mt-12 text-xs text-offline">
-            Unofficial fan project. Not affiliated with Blizzard Entertainment.
-          </p>
-        </main>
+      <div className="flex min-h-0 flex-1">
+        {/* Content scrolls; the disclaimer footer stays fixed at the bottom-left. */}
+        <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-br from-panel-2 to-nav">
+          <main className="flex-1 overflow-y-auto p-6 md:p-10">
+            {screen === 'assemble' ? (
+              <AssembleScreen result={assembled} playersById={playersById} />
+            ) : (
+              <CombinationsScreen online={selected} playersById={playersById} />
+            )}
+          </main>
+          <footer className="shrink-0 px-4 py-2 text-xs text-offline md:px-10">
+            Unofficial fan project. Not affiliated with Blizzard Entertainment. Don't sue me Blizzard.
+          </footer>
+        </div>
 
         {/* Desktop: persistent right-hand panel, collapsible to a rail. */}
         {panelOpen ? (
-          <aside className="hidden w-[26vw] min-w-80 max-w-md border-l border-panel-2 bg-panel md:block">
+          <aside className="hidden w-[26vw] min-w-80 max-w-md overflow-y-auto border-l border-panel-2 bg-panel md:block">
             <SocialPanel
               {...panelProps}
               headerAction={
@@ -94,37 +128,6 @@ export default function App() {
   );
 }
 
-/** Temporary read-out proving live recalculation. Replaced by the Assemble screen in step 5. */
-function ResultsPreview({
-  recommendation,
-  selectedCount,
-}: {
-  recommendation: ReturnType<typeof recommend>;
-  selectedCount: number;
-}) {
-  const { best, noGroupPossible, combinations } = recommendation;
-  const name = (id: string) => ROSTER.find((p) => p.id === id)?.name ?? id;
-
-  return (
-    <div aria-live="polite">
-      <h1 className="font-display text-5xl font-bold uppercase italic">Assemble</h1>
-      {selectedCount === 0 ? (
-        <p className="mt-4 text-lg">Nobody's online yet. Pick who's playing from the squad panel.</p>
-      ) : noGroupPossible ? (
-        <p className="mt-4 text-2xl font-bold">Just have fun! :)</p>
-      ) : best ? (
-        <div className="mt-4 space-y-1 text-lg">
-          <p>
-            Recommended: <strong className="text-highlight">{MODES[best.mode].label}</strong> — {best.size} /{' '}
-            {best.capacity} players, {best.satisfaction}% compatible
-          </p>
-          <p>{best.playerIds.map(name).join(', ')}</p>
-          <p className="text-sm text-offline">{combinations.length} valid combinations</p>
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (

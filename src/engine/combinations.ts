@@ -55,7 +55,24 @@ export interface Combination {
 
 const PREFERRED_MODE = new Set(['strongly-preferred', 'preferred']);
 
-function modePreferenceMiss(player: Player, mode: ModeId): Compromise | null {
+const ROLE_CONFLICT_KINDS = new Set<Compromise['kind']>(['rotation', 'reluctant-role', 'unconfirmed-role']);
+
+/** Role-related compromises in an assignment (none for flexible modes). */
+export function roleCompromises(assignment: RoleAssignment): Compromise[] {
+  const out: Compromise[] = [];
+  for (const slot of assignment.slots) {
+    if (!slot.role) continue;
+    const { playerId, role } = slot;
+    if (slot.status === 'rotation') out.push({ kind: 'rotation', playerId, role });
+    if (slot.status === 'reluctant') out.push({ kind: 'reluctant-role', playerId, role });
+    if (slot.status === 'unconfirmed') out.push({ kind: 'unconfirmed-role', playerId, role });
+    if (slot.missedPreference) out.push({ kind: 'role-preference', playerId, role });
+  }
+  return out;
+}
+
+/** The player is in this mode while they (strongly) prefer another one. */
+export function modePreferenceMiss(player: Player, mode: ModeId): Compromise | null {
   if (PREFERRED_MODE.has(player.modes[mode])) return null;
   const strongly = MODE_ORDER.filter((m) => player.modes[m] === 'strongly-preferred');
   const preferred = MODE_ORDER.filter((m) => player.modes[m] === 'preferred');
@@ -101,20 +118,10 @@ function scoreSquad(
     }
   }
 
-  let roleConflicts = 0;
-  let roleMisses = 0;
-  for (const slot of best.slots) {
-    if (!slot.role) continue;
-    const { playerId, role } = slot;
-    if (slot.status === 'rotation') compromises.push({ kind: 'rotation', playerId, role });
-    if (slot.status === 'reluctant') compromises.push({ kind: 'reluctant-role', playerId, role });
-    if (slot.status === 'unconfirmed') compromises.push({ kind: 'unconfirmed-role', playerId, role });
-    if (slot.status === 'rotation' || slot.status === 'reluctant' || slot.status === 'unconfirmed') roleConflicts++;
-    if (slot.missedPreference) {
-      compromises.push({ kind: 'role-preference', playerId, role });
-      roleMisses++;
-    }
-  }
+  const roles = roleCompromises(best);
+  compromises.push(...roles);
+  const roleConflicts = roles.filter((c) => ROLE_CONFLICT_KINDS.has(c.kind)).length;
+  const roleMisses = roles.filter((c) => c.kind === 'role-preference').length;
 
   const unfulfilled =
     compromises.filter((c) => c.kind === 'mode-preference' || c.kind === 'last-resort').length + roleMisses;
