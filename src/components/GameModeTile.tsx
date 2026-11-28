@@ -47,10 +47,10 @@ export function GameModeTile({ summary, recommended, tied = false, selected, onS
         'transition-colors duration-200 motion-reduce:transition-none',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight',
         selected
-          ? 'border-highlight bg-gradient-to-br from-active to-[#004a85]'
+          ? 'border-highlight bg-gradient-to-br from-active to-[#004a85] text-text-dark'
           : viable
-            ? 'border-panel-2 bg-panel hover:border-highlight/60'
-            : 'border-panel-2 bg-panel/60 text-text-dark/50 saturate-0 hover:border-offline',
+            ? 'border-panel-2 bg-panel text-text-dark hover:border-highlight/60'
+            : 'border-panel-2 bg-panel/85 text-text-dark/60 saturate-0 hover:border-offline',
       ].join(' ')}
     >
       <span className="flex items-center gap-2">

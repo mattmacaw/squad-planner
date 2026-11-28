@@ -18,7 +18,7 @@ export function WarningStrip({ note, compact = false }: { note: Note; compact?: 
   return (
     <li
       className={[
-        'flex items-stretch overflow-hidden border-l-4 bg-panel',
+        'flex items-stretch overflow-hidden border-l-4 bg-panel text-text-dark',
         '[clip-path:polygon(0_0,100%_0,100%_calc(100%-10px),calc(100%-10px)_100%,0_100%)]',
         tone.border,
       ].join(' ')}

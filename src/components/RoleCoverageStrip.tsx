@@ -20,7 +20,10 @@ export function RoleCoverageStrip({ coverage, playersById }: Props) {
   return (
     <ul className="grid gap-2 sm:grid-cols-3" aria-label="Role queue coverage">
       {coverage.map((c) => (
-        <li key={c.role} className={`flex flex-col gap-1 border-l-4 bg-panel px-3 py-2 ${STATUS_STYLE[c.status]}`}>
+        <li
+          key={c.role}
+          className={`flex flex-col gap-1 border-l-4 bg-panel px-3 py-2 text-text-dark ${STATUS_STYLE[c.status]}`}
+        >
           <span className="flex items-center gap-2 font-display text-lg font-bold tracking-wide uppercase">
             <RoleIcon role={c.role} size={18} />
             {ROLE_LABEL[c.role]}

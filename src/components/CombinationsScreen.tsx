@@ -43,7 +43,7 @@ export function CombinationsScreen({ online, playersById }: Props) {
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as Priority)}
-            className="border-2 border-panel-2 bg-panel px-2 py-1.5 text-base normal-case focus-visible:outline-2 focus-visible:outline-highlight"
+            className="border-2 border-panel-2 bg-panel px-2 py-1.5 text-base text-text-dark normal-case focus-visible:outline-2 focus-visible:outline-highlight"
           >
             {(Object.keys(PRIORITIES) as Priority[]).map((p) => (
               <option key={p} value={p}>
@@ -60,7 +60,7 @@ export function CombinationsScreen({ online, playersById }: Props) {
               aria-pressed={filter === m}
               onClick={() => setFilter(m)}
               className={`border-2 px-3 py-1.5 font-display text-sm font-bold tracking-wider uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight ${
-                filter === m ? 'border-highlight bg-active' : 'border-panel-2 bg-panel hover:border-highlight/60'
+                filter === m ? 'border-highlight bg-active text-text-dark' : 'border-panel-2 bg-panel text-text-dark hover:border-highlight/60'
               }`}
             >
               {m === 'all' ? 'All' : MODES[m].label}
@@ -68,7 +68,7 @@ export function CombinationsScreen({ online, playersById }: Props) {
           ))}
         </div>
       </div>
-      <p className="text-sm text-text-dark/70">{PRIORITIES[priority].description}</p>
+      <p className="text-sm text-text-light/80">{PRIORITIES[priority].description}</p>
 
       {online.length === 0 ? (
         <p className="text-lg">Nobody's online yet.</p>
@@ -80,10 +80,10 @@ export function CombinationsScreen({ online, playersById }: Props) {
           return (
             <section key={mode} aria-labelledby={`combo-${mode}`} className="flex flex-col gap-2">
               <h2 id={`combo-${mode}`} className="font-display text-2xl font-bold uppercase italic">
-                {MODES[mode].label} <span className="text-highlight">{list.length}</span>
+                {MODES[mode].label} <span className="text-active">{list.length}</span>
               </h2>
               {list.length === 0 ? (
-                <p className="text-sm text-text-dark/70">No line-ups for this mode.</p>
+                <p className="text-sm text-text-light/80">No line-ups for this mode.</p>
               ) : (
                 <ul className="flex flex-col gap-2">
                   {list.map((c) => (
@@ -121,7 +121,7 @@ function CombinationRow({
   const detailsId = `details-${combo.key.replace(/[^a-z0-9]/gi, '-')}`;
 
   return (
-    <li className="border-2 border-panel-2 bg-panel">
+    <li className="border-2 border-panel-2 bg-panel text-text-dark">
       <button
         type="button"
         aria-expanded={open}

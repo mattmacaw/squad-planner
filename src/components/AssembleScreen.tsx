@@ -18,8 +18,10 @@ export function AssembleScreen({ result, playersById }: Props) {
   const [picked, setPicked] = useState<ModeId | null>(null);
   const { onlineCount, modes, recommended, tiedModes, noGroupPossible } = result;
   const tie = tiedModes.length > 0 ? tieNote(modes.filter((m) => tiedModes.includes(m.mode)), playersById) : null;
-  const activeMode = picked ?? recommended ?? null;
+  // Nobody online yet: show an empty 5v5 lineup as the starting point.
+  const activeMode = picked ?? recommended ?? (onlineCount === 0 ? '5v5' : null);
   const active = modes.find((m) => m.mode === activeMode);
+  const group = active ? active.playerIds.map((id) => playersById[id]).filter((p): p is Player => Boolean(p)) : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -55,7 +57,7 @@ export function AssembleScreen({ result, playersById }: Props) {
       {/* Who can't join the selected mode — right under the tiles. */}
       {active && onlineCount > 0 && !noGroupPossible && active.excluded.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="font-display text-xl font-bold tracking-wide text-offline uppercase">
+          <h2 className="font-display text-xl font-bold tracking-wide text-text-light/80 uppercase">
             Can't join {MODES[active.mode].label}
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -69,37 +71,29 @@ export function AssembleScreen({ result, playersById }: Props) {
         </div>
       )}
 
-
-      {active && onlineCount > 0 && !noGroupPossible && (
+      {active && !noGroupPossible && (
         <section aria-labelledby="lineup-heading" className="flex flex-col gap-4">
           <h2 id="lineup-heading" className="font-display text-3xl font-bold uppercase italic">
             {MODES[active.mode].label} squad
           </h2>
 
           {active.tooMany > 0 && (
-            <p className="border-l-4 border-warning bg-panel px-4 py-2">
+            <p className="border-l-4 border-warning bg-panel px-4 py-2 text-text-dark">
               <strong className="font-display tracking-wide text-warning uppercase">Too many players</strong> —{' '}
               {active.playerIds.length} can play and there are only {active.capacity} slots. Someone sits out, or try
               another mode.
             </p>
           )}
 
-          {active.playerIds.length > 0 ? (
-            <SquadLineup summary={active} playersById={playersById} />
-          ) : (
-            <p className="text-text-dark/70">Nobody online plays {MODES[active.mode].label}.</p>
-          )}
+          {/* Empty slots even when nobody's in this mode yet. */}
+          <SquadLineup summary={active} playersById={playersById} />
 
-          <WarningList
-            label="Squad notes"
-            notes={squadNotes(
-              active.playerIds.map((id) => playersById[id]).filter((p): p is Player => Boolean(p)),
-              active.mode,
-              active.coverage,
-              active.compromises,
-              { quips: true },
-            )}
-          />
+          {group.length > 0 && (
+            <WarningList
+              label="Squad notes"
+              notes={squadNotes(group, active.mode, active.coverage, active.compromises, { quips: true })}
+            />
+          )}
         </section>
       )}
     </div>

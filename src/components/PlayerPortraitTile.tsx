@@ -28,8 +28,8 @@ export function PlayerPortraitTile({ player, role, status = 'confirmed', queued 
   return (
     <li
       className={[
-        'flex min-w-0 flex-col items-center gap-2 border-2 p-2 sm:p-3',
-        player ? 'bg-panel' : 'border-dashed border-offline/60 bg-panel/40',
+        'flex min-w-0 flex-col items-center gap-2 border-2 p-2 text-text-dark sm:p-3',
+        player ? 'bg-panel' : 'border-dashed border-panel/50 bg-panel/70',
         player && (unsettled ? 'border-dashed border-warning' : 'border-panel-2'),
       ].join(' ')}
     >

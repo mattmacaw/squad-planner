@@ -72,7 +72,7 @@ export function SquadLineup({ summary, playersById }: Props) {
 
       {unplaced.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="font-display text-lg font-bold tracking-wide text-text-dark/80 uppercase">
+          <h3 className="font-display text-lg font-bold tracking-wide text-text-light/80 uppercase">
             {unplaced.length > capacity ? 'Everyone who can play' : 'Not placed yet'}
           </h3>
           <ul
@@ -88,7 +88,9 @@ export function SquadLineup({ summary, playersById }: Props) {
         </div>
       )}
 
-      {summary.coverage && <RoleCoverageStrip coverage={summary.coverage} playersById={playersById} />}
+      {summary.coverage && playerIds.length > 0 && (
+        <RoleCoverageStrip coverage={summary.coverage} playersById={playersById} />
+      )}
     </div>
   );
 }

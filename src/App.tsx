@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { PanelRightClose, PanelRightOpen, Users, X } from 'lucide-react';
+import { Users, X } from 'lucide-react';
 import { ROSTER } from './data/roster';
 import { assemble } from './engine';
 import { availabilityReducer, initialAvailability, selectedPlayers, type AvailabilityAction } from './state/availability';
@@ -21,7 +21,6 @@ export default function App() {
     players,
     initialAvailability,
   );
-  const [panelOpen, setPanelOpen] = useState(true); // desktop collapse
   const [drawerOpen, setDrawerOpen] = useState(false); // mobile drawer
   // Stable, so the drawer's focus/Escape effect doesn't re-run on every toggle.
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
@@ -75,7 +74,8 @@ export default function App() {
 
       <div className="flex min-h-0 flex-1">
         {/* Content scrolls; the disclaimer footer stays fixed at the bottom-left. */}
-        <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-br from-panel-2 to-nav">
+        {/* Atmospheric blue-grey (spec 11.6); text sitting directly on it is dark navy. */}
+        <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-br from-[#a3b1cd] to-atmosphere text-text-light">
           <main className="flex-1 overflow-y-auto p-6 md:p-10">
             {screen === 'assemble' ? (
               <AssembleScreen result={assembled} playersById={playersById} />
@@ -83,33 +83,15 @@ export default function App() {
               <CombinationsScreen online={selected} playersById={playersById} />
             )}
           </main>
-          <footer className="shrink-0 px-4 py-2 text-xs text-offline md:px-10">
+          <footer className="shrink-0 px-4 py-2 text-xs text-text-light/75 md:px-10">
             Unofficial fan project. Not affiliated with Blizzard Entertainment. Don't sue me Blizzard.
           </footer>
         </div>
 
-        {/* Desktop: persistent right-hand panel, collapsible to a rail. */}
-        {panelOpen ? (
-          <aside className="hidden w-[26vw] min-w-80 max-w-md overflow-y-auto border-l border-panel-2 bg-panel md:block">
-            <SocialPanel
-              {...panelProps}
-              headerAction={
-                <IconButton label="Collapse player panel" onClick={() => setPanelOpen(false)}>
-                  <PanelRightClose size={20} />
-                </IconButton>
-              }
-            />
-          </aside>
-        ) : (
-          <aside className="hidden flex-col items-center gap-3 border-l border-panel-2 bg-panel p-2 md:flex">
-            <IconButton label="Expand player panel" onClick={() => setPanelOpen(true)}>
-              <PanelRightOpen size={20} />
-            </IconButton>
-            <span className="font-display text-xl font-bold text-highlight" aria-label={`${selected.length} online`}>
-              {selected.length}
-            </span>
-          </aside>
-        )}
+        {/* Desktop: persistent right-hand panel (always open). */}
+        <aside className="hidden w-[26vw] min-w-80 max-w-md overflow-y-auto border-l border-panel-2 bg-panel md:block">
+          <SocialPanel {...panelProps} />
+        </aside>
       </div>
 
       {drawerOpen && (
