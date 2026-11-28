@@ -1,5 +1,12 @@
 import { MODES, MODE_ORDER } from '../config/modes';
-import type { Compromise, ExclusionReason, ModeExclusionReason, RoleCoverage, SlotStatus } from '../engine';
+import type {
+  Compromise,
+  ExclusionReason,
+  ModeExclusionReason,
+  ModeSummary,
+  RoleCoverage,
+  SlotStatus,
+} from '../engine';
 import type { ModeId, Player, Role } from '../model/types';
 import { ROLE_LABEL, roleWord } from './playerSummary';
 
@@ -17,13 +24,8 @@ export function exclusionText(
   switch (reason) {
     case 'locked':
       return `${player.name} is awaiting a balance patch of unprecedented proportions.`;
-    case 'mode-never': {
-      // Players who only play one mode have very much left this conversation.
-      const plays = MODE_ORDER.filter((m) => player.modes[m] !== 'never' && player.modes[m] !== 'unknown');
-      return plays.length === 1
-        ? `${player.name} has left the ${modeLabel} conversation.`
-        : `${player.name} doesn't play ${modeLabel}.`;
-    }
+    case 'mode-never':
+      return `${player.name} doesn't play ${modeLabel}.`;
     case 'mode-unknown':
       return `${player.name} hasn't said whether they play ${modeLabel}.`;
     case 'last-resort':
@@ -39,7 +41,7 @@ export function exclusionText(
  * A notification-strip note: icon, short uppercase heading, one-line
  * message. `warning` (orange) needs attention; `info` (cyan) is softer.
  */
-export type NoteIcon = Role | 'none' | 'crowded' | 'rotation' | 'mode' | 'last-resort' | 'happy' | 'flex';
+export type NoteIcon = Role | 'none' | 'crowded' | 'rotation' | 'mode' | 'last-resort' | 'happy' | 'flex' | 'tie';
 
 export interface Note {
   key: string;
@@ -260,4 +262,22 @@ export function squadNotes(
     ...(options.quips ? quipNotes(group, mode, compromises) : []),
   ];
   return notes.filter((n): n is Note => n !== null);
+}
+
+/** Two or more modes share the top %: say so, and who sits out in each. */
+export function tieNote(tied: readonly ModeSummary[], playersById: Record<string, Player>): Note {
+  const labels = listNames(tied.map((m) => MODES[m.mode].label));
+  const sitsOut = tied
+    .filter((m) => m.excluded.length > 0)
+    .map((m) => `${listNames(m.excluded.map((e) => playersById[e.playerId]?.name ?? e.playerId))} in ${MODES[m.mode].label}`);
+  return {
+    key: 'tie',
+    tone: 'info',
+    icon: 'tie',
+    title: "It's a tie",
+    message:
+      sitsOut.length > 0
+        ? `${labels} are equally good. Someone sits out either way: ${listNames(sitsOut)}. Your call!`
+        : `${labels} are equally good. Pick whichever you like.`,
+  };
 }

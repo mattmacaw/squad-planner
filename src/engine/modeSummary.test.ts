@@ -77,6 +77,17 @@ describe('assemble — mode tiles', () => {
     expect(recommendationPercent(group, online.length, '5v5', combo.assignment)).toBe(fiveV5.percent);
   });
 
+  it('shows a tie when two modes share the top % (Jamie out of 5v5, Salad out of 6v6)', () => {
+    const r = assemble(pick('jamie', 'sairussy', 'sini', 'salad', 'goog'));
+    expect(r.tiedModes).toEqual(['5v5', '6v6']);
+    expect(tile(r, '5v5').percent).toBe(tile(r, '6v6').percent);
+  });
+
+  it('no tie when one mode is clearly ahead', () => {
+    expect(assemble(ACTIVE).tiedModes).toEqual([]); // 6v6 51% vs 5v5 50%
+    expect(assemble([]).tiedModes).toEqual([]);
+  });
+
   it('percentages stay within 0–100', () => {
     for (const m of assemble(ACTIVE).modes) {
       expect(m.percent).toBeGreaterThanOrEqual(0);

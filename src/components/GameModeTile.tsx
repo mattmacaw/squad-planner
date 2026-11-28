@@ -12,6 +12,8 @@ const ICONS: Record<ModeId, typeof Users> = {
 interface Props {
   summary: ModeSummary;
   recommended: boolean;
+  /** Shares the top % with another mode: shows TIE instead of RECOMMENDED. */
+  tied?: boolean;
   selected: boolean;
   onSelect: (mode: ModeId) => void;
 }
@@ -20,7 +22,7 @@ interface Props {
  * One prominent mode tile: icon, name, players / capacity, % recommendation
  * and state. Unplayable modes stay visible but muted, with a reason.
  */
-export function GameModeTile({ summary, recommended, selected, onSelect }: Props) {
+export function GameModeTile({ summary, recommended, tied = false, selected, onSelect }: Props) {
   const { mode, playerIds, capacity, tooMany, percent, viable, rolesWork } = summary;
   const Icon = ICONS[mode];
   const count = playerIds.length;
@@ -54,10 +56,16 @@ export function GameModeTile({ summary, recommended, selected, onSelect }: Props
       <span className="flex items-center gap-2">
         <Icon size={26} aria-hidden="true" className={viable ? 'text-highlight' : ''} />
         <span className="font-display text-3xl leading-none font-bold uppercase italic">{MODES[mode].label}</span>
-        {recommended && (
-          <span className="ml-auto bg-highlight px-2 py-0.5 font-display text-sm font-bold tracking-wider text-nav uppercase">
-            Recommended
+        {tied ? (
+          <span className="ml-auto border-2 border-highlight px-2 font-display text-sm font-bold tracking-wider text-highlight uppercase">
+            Tie
           </span>
+        ) : (
+          recommended && (
+            <span className="ml-auto bg-highlight px-2 py-0.5 font-display text-sm font-bold tracking-wider text-nav uppercase">
+              Recommended
+            </span>
+          )
         )}
       </span>
 

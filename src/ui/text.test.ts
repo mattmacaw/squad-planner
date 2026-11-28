@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROSTER } from '../data/roster';
 import { assemble } from '../engine';
 import type { ModeId, Player } from '../model/types';
-import { exclusionText, squadNotes, tankNote } from './text';
+import { exclusionText, squadNotes, tankNote, tieNote } from './text';
 
 const P = Object.fromEntries(ROSTER.map((p) => [p.id, p])) as Record<string, Player>;
 const pick = (...ids: string[]) => ids.map((id) => P[id]!);
@@ -17,13 +17,9 @@ const titles = (ids: string[], mode: ModeId) => notesFor(ids, mode).map((n) => n
 const messages = (ids: string[], mode: ModeId) => notesFor(ids, mode).map((n) => n.message);
 
 describe('exclusion text', () => {
-  it('single-mode players have left the conversation', () => {
-    expect(exclusionText(P.jamie!, '5v5', 'mode-never')).toBe('Jamie has left the 5v5 conversation.');
-    expect(exclusionText(P.luvios!, '6v6', 'mode-never')).toBe('Luvios has left the 6v6 conversation.');
-    expect(exclusionText(P.salad!, 'mystery', 'mode-never')).toBe('Salad has left the Mystery Heroes conversation.');
-  });
-
-  it('multi-mode players just don’t play it', () => {
+  it('says "X doesn\'t play Y" for everyone', () => {
+    expect(exclusionText(P.jamie!, '5v5', 'mode-never')).toBe("Jamie doesn't play 5v5.");
+    expect(exclusionText(P.salad!, 'mystery', 'mode-never')).toBe("Salad doesn't play Mystery Heroes.");
     expect(exclusionText(P.staple!, 'mystery', 'mode-never')).toBe("Staple doesn't play Mystery Heroes.");
   });
 });
@@ -73,6 +69,22 @@ describe('squad notes', () => {
     expect(titles(['luvios', 'sini', 'goog'], '5v5')).toEqual(
       titles(['luvios', 'sini', 'goog'], '5v5'),
     );
+  });
+});
+
+describe('tie note', () => {
+  it('says who sits out in each tied mode', () => {
+    const r = assemble(pick('jamie', 'sairussy', 'sini', 'salad', 'goog'));
+    const tied = r.modes.filter((m) => r.tiedModes.includes(m.mode));
+    expect(tieNote(tied, P).message).toBe(
+      '5v5 and 6v6 are equally good. Someone sits out either way: Jamie in 5v5 and Salad in 6v6. Your call!',
+    );
+  });
+
+  it('with nobody left out, just pick', () => {
+    const r = assemble(pick('sini', 'goog'));
+    const tied = r.modes.filter((m) => r.tiedModes.includes(m.mode));
+    expect(tieNote(tied, P).message).toBe('5v5 and 6v6 are equally good. Pick whichever you like.');
   });
 });
 

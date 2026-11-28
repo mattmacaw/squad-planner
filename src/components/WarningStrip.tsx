@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CircleOff, Hourglass, Smile, Sparkles, Star, UsersRound } from 'lucide-react';
+import { ArrowLeftRight, CircleOff, Hourglass, Scale, Smile, Sparkles, Star, UsersRound } from 'lucide-react';
 import type { Note } from '../ui/text';
 import { RoleIcon } from './RoleIcon';
 
@@ -61,6 +61,8 @@ function NoteGlyph({ icon, size }: { icon: Note['icon']; size: number }) {
       return <Smile size={size} />;
     case 'flex':
       return <Sparkles size={size} />;
+    case 'tie':
+      return <Scale size={size} />;
   }
 }
 

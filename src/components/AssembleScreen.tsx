@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { MODES } from '../config/modes';
 import type { AssembleResult } from '../engine';
 import type { ModeId, Player } from '../model/types';
-import { exclusionText, squadNotes } from '../ui/text';
-import { WarningList } from './WarningStrip';
+import { exclusionText, squadNotes, tieNote } from '../ui/text';
+import { WarningList, WarningStrip } from './WarningStrip';
 import { CantJoinCard } from './CantJoinCard';
 import { GameModeTile } from './GameModeTile';
 import { SquadLineup } from './SquadLineup';
@@ -16,7 +16,8 @@ interface Props {
 export function AssembleScreen({ result, playersById }: Props) {
   // null = follow the recommendation as availability changes.
   const [picked, setPicked] = useState<ModeId | null>(null);
-  const { onlineCount, modes, recommended, noGroupPossible } = result;
+  const { onlineCount, modes, recommended, tiedModes, noGroupPossible } = result;
+  const tie = tiedModes.length > 0 ? tieNote(modes.filter((m) => tiedModes.includes(m.mode)), playersById) : null;
   const activeMode = picked ?? recommended ?? null;
   const active = modes.find((m) => m.mode === activeMode);
 
@@ -38,11 +39,18 @@ export function AssembleScreen({ result, playersById }: Props) {
             key={m.mode}
             summary={m}
             recommended={m.mode === recommended}
+            tied={tiedModes.includes(m.mode)}
             selected={m.mode === activeMode}
             onSelect={(mode) => setPicked(mode === recommended ? null : mode)}
           />
         ))}
       </div>
+
+      {tie && !noGroupPossible && (
+        <ul aria-label="Recommendation">
+          <WarningStrip note={tie} />
+        </ul>
+      )}
 
       {active && onlineCount > 0 && !noGroupPossible && (
         <section aria-labelledby="lineup-heading" className="flex flex-col gap-4">

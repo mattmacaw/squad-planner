@@ -46,7 +46,13 @@ export interface AssembleResult {
   onlineCount: number;
   /** In mode order (5v5, 6v6, Mystery Heroes). */
   modes: ModeSummary[];
+  /**
+   * The top mode (opened by default). When it's tied, this is just the
+   * first of `tiedModes` and the UI shows a tie instead of RECOMMENDED.
+   */
   recommended: ModeId | null;
+  /** Two or more modes sharing the top %, in mode order; otherwise empty. */
+  tiedModes: ModeId[];
   /** 2+ online but no two of them share a mode: "Just have fun! :)". */
   noGroupPossible: boolean;
 }
@@ -186,5 +192,17 @@ export function assemble(online: readonly Player[], weights: Weights = WEIGHTS):
     }
   }
 
-  return { onlineCount: unique.length, modes, recommended, noGroupPossible };
+  // A tie for the top spot is shown as a tie rather than quietly picking
+  // the earlier mode (user decision).
+  const top = modes.find((m) => m.mode === recommended);
+  const tiedModes =
+    top && top.percent > 0 ? modes.filter((s) => s.viable && s.percent === top.percent).map((s) => s.mode) : [];
+
+  return {
+    onlineCount: unique.length,
+    modes,
+    recommended,
+    tiedModes: tiedModes.length >= 2 ? tiedModes : [],
+    noGroupPossible,
+  };
 }
