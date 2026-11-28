@@ -8,13 +8,9 @@ import { AssembleScreen } from './components/AssembleScreen';
 import { CombinationsScreen } from './components/CombinationsScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { rosterReducer } from './state/roster';
+import { GameNavigation, type Screen } from './components/GameNavigation';
+import { TriangleBackdrop } from './components/TriangleBackdrop';
 
-type Screen = 'assemble' | 'combinations' | 'settings';
-const SCREENS: { id: Screen; label: string }[] = [
-  { id: 'assemble', label: 'Assemble' },
-  { id: 'combinations', label: 'Combinations' },
-  { id: 'settings', label: 'Settings' },
-];
 
 export default function App() {
   // Editable for this session only; a refresh restores the built-in roster.
@@ -45,26 +41,8 @@ export default function App() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-14 items-center bg-nav px-4">
-        <span className="hidden font-display text-xl font-bold tracking-wide uppercase italic sm:block">
-          Squad Planner
-        </span>
-        {/* Temporary tabs; the full angular navigation comes in the styling pass. */}
-        <nav aria-label="Main" className="flex h-full sm:ml-8">
-          {SCREENS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-current={screen === s.id ? 'page' : undefined}
-              onClick={() => setScreen(s.id)}
-              className={`h-full px-4 font-display text-lg font-bold tracking-wide uppercase focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-highlight ${
-                screen === s.id ? 'bg-active text-text-dark' : 'text-text-dark/70 hover:text-text-dark'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </nav>
+      <header className="relative z-20 flex h-14 shrink-0 items-center bg-nav px-4 shadow-[0_2px_0_rgba(0,229,255,0.15)]">
+        <GameNavigation screen={screen} onNavigate={setScreen} />
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -79,8 +57,9 @@ export default function App() {
       <div className="flex min-h-0 flex-1">
         {/* Content scrolls; the disclaimer footer stays fixed at the bottom-left. */}
         {/* Atmospheric blue-grey (spec 11.6); text sitting directly on it is dark navy. */}
-        <div className="flex min-w-0 flex-1 flex-col bg-gradient-to-br from-[#a3b1cd] to-atmosphere text-text-light">
-          <main className="flex-1 overflow-y-auto p-6 md:p-10">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-gradient-to-br from-[#a3b1cd] to-atmosphere text-text-light">
+          <TriangleBackdrop />
+          <main className="relative flex-1 overflow-y-auto p-6 pt-10 md:p-10 md:pt-12">
             {screen === 'assemble' ? (
               <AssembleScreen result={assembled} playersById={playersById} />
             ) : screen === 'combinations' ? (
@@ -98,7 +77,7 @@ export default function App() {
               />
             )}
           </main>
-          <footer className="shrink-0 px-4 py-2 text-xs text-text-light/75 md:px-10">
+          <footer className="relative shrink-0 px-4 py-2 text-xs text-text-light/75 md:px-10">
             Unofficial fan project. Not affiliated with Blizzard Entertainment. Don't sue me Blizzard.
           </footer>
         </div>

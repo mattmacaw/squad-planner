@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Colour tokens from spec 11.3 (approximate). Styling pass comes in step 9. */
+/* Colour tokens from spec 11.3 (approximate). */
 @theme {
   --color-nav: #101626;
   --color-panel: #1b2336;
@@ -22,4 +22,24 @@
 body {
   background: var(--color-nav);
   color: var(--color-text-dark);
+}
+
+/*
+ * Keyboard focus: a navy halo behind the cyan outline keeps it visible on
+ * both the dark panels and the light blue-grey background.
+ */
+:focus-visible {
+  box-shadow: 0 0 0 5px var(--color-nav);
+}
+
+/* Respect reduced motion everywhere, not just where a class remembers to. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

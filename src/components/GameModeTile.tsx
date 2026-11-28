@@ -45,7 +45,8 @@ export function GameModeTile({ summary, recommended, tied = false, selected, onS
         'group relative flex min-w-56 flex-1 flex-col gap-2 border-2 p-4 text-left',
         '[clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),calc(100%-14px)_100%,0_100%)]',
         'transition-colors duration-200 motion-reduce:transition-none',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight',
+        // The clipped corner hides outlines, so focus shows as a white border.
+        'focus-visible:outline-none focus-visible:border-white',
         selected
           ? 'border-highlight bg-gradient-to-br from-active to-[#004a85] text-text-dark'
           : viable
