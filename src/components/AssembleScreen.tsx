@@ -25,7 +25,7 @@ export function AssembleScreen({ result, playersById }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-5xl font-bold uppercase italic md:text-6xl">Assemble</h1>
+      <h1 className="font-display text-5xl font-bold uppercase italic md:text-6xl">Build Team</h1>
 
       <div aria-live="polite" className="text-lg">
         {onlineCount === 0 ? (

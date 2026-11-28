@@ -9,24 +9,35 @@ interface Props {
 }
 
 /**
- * Angular top navigation. Side tabs are parallelograms; ASSEMBLE is the
+ * Angular top navigation. Side tabs are parallelograms; BUILD TEAM is the
  * big centre tab that hangs below the bar with a blue gradient and cyan
  * edge, inspired by the PLAY button (spec 11.5). Original geometry only —
  * no game logos or assets.
  */
 export function GameNavigation({ screen, onNavigate }: Props) {
   return (
-    <nav aria-label="Main" className="flex h-full flex-1 items-stretch">
-      <span className="mr-6 hidden items-center font-display text-xl font-bold tracking-wide text-text-dark/90 uppercase italic lg:flex">
-        Squad Planner
-      </span>
-
-      <div className="flex items-stretch gap-1">
-        <SideTab label="Combinations" icon={<Users size={16} />} active={screen === 'combinations'} onClick={() => onNavigate('combinations')} />
-        <SideTab label="Settings" icon={<SettingsIcon size={16} />} active={screen === 'settings'} onClick={() => onNavigate('settings')} />
+    // Centred group: Combinations | BUILD TEAM | Settings. The side tabs sit
+    // against the big centre tab (which is 18rem wide).
+    <nav aria-label="Main" className="relative h-full flex-1">
+      <div className="absolute inset-y-0 right-[calc(50%+9.25rem)] flex items-stretch">
+        <SideTab
+          label="Combinations"
+          icon={<Users size={16} />}
+          active={screen === 'combinations'}
+          onClick={() => onNavigate('combinations')}
+        />
       </div>
 
       <AssembleTab active={screen === 'assemble'} onClick={() => onNavigate('assemble')} />
+
+      <div className="absolute inset-y-0 left-[calc(50%+9.25rem)] flex items-stretch">
+        <SideTab
+          label="Settings"
+          icon={<SettingsIcon size={16} />}
+          active={screen === 'settings'}
+          onClick={() => onNavigate('settings')}
+        />
+      </div>
     </nav>
   );
 }
@@ -96,7 +107,7 @@ function AssembleTab({ active, onClick }: { active: boolean; onClick: () => void
             : 'bg-gradient-to-b from-[#0d5fa3] to-[#0b3f6e] group-hover:brightness-125',
         ].join(' ')}
       >
-        Assemble
+        Build Team
       </span>
     </button>
   );
