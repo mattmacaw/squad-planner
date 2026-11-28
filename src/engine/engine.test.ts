@@ -59,12 +59,11 @@ describe('role assignment', () => {
 describe('acceptance A — all seven active players online', () => {
   const fiveV5Pool = ['luvios', 'staple', 'sairussy', 'sini', 'salad', 'goog'];
 
-  // The spec expected six; with the real queue lists only Luvios queues
-  // tank, so a five-stack without Luvios can't queue.
-  it('five of the six possible full 5v5 stacks can queue — not the one without Luvios', () => {
+  // Luvios and Salad both queue tank, so every five-stack can queue.
+  it('every one of the six full 5v5 combinations is valid', () => {
     for (const left of fiveV5Pool) {
       const squad = pick(...fiveV5Pool.filter((id) => id !== left));
-      expect(checkSquad(squad, '5v5').valid, `without ${left}`).toBe(left !== 'luvios');
+      expect(checkSquad(squad, '5v5').valid, `without ${left}`).toBe(true);
     }
   });
 
@@ -102,11 +101,20 @@ describe('acceptance C — Staple and Salad in 5v5', () => {
 });
 
 describe('acceptance D — Luvios is never auto-assigned tank', () => {
-  it('in a full five-stack Luvios is the only tank queuer, flagged as not settled', () => {
+  it('Salad tanks in a full five-stack; the Luvios-tank option is flagged and ranked lower', () => {
     const squad = pick('luvios', 'staple', 'sairussy', 'salad', 'goog');
     const check = checkSquad(squad, '5v5');
     expect(check.valid).toBe(true);
-    expect(willingTanks(squad, '5v5')).toEqual([]);
+    expect(willingTanks(squad, '5v5')).toEqual(['salad']);
+    const best = check.assignments[0]!;
+    expect(roleOf(best.slots, 'luvios')).not.toBe('tank');
+    expect(roleOf(best.slots, 'salad')).toBe('tank');
+    const luviosTank = check.assignments.find((a) => roleOf(a.slots, 'luvios') === 'tank');
+    expect(luviosTank?.slots.find((s) => s.playerId === 'luvios')?.status).toBe('rotation');
+  });
+
+  it('Luvios is still flagged when he is the only tank queuer', () => {
+    const check = checkSquad(pick('luvios', 'staple', 'sairussy', 'sini', 'goog'), '5v5');
     const best = check.assignments[0]!;
     expect(roleOf(best.slots, 'luvios')).toBe('tank');
     expect(best.slots.find((s) => s.playerId === 'luvios')?.status).toBe('rotation');

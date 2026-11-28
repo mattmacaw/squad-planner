@@ -13,28 +13,35 @@ describe('5v5 role queue', () => {
     expect(queuedRoles(P.staple!, '5v5')).toEqual(['support']);
     expect(queuedRoles(P.goog!, '5v5')).toEqual(['damage', 'support']);
     expect(queuedRoles(P.sini!, '5v5')).toEqual(['damage', 'support']);
-    expect(queuedRoles(P.salad!, '5v5')).toEqual(['support']);
+    expect(queuedRoles(P.salad!, '5v5')).toEqual(['tank', 'support']);
   });
 
-  it('everyone online: Luvios is the only tank and support is crowded', () => {
+  it('everyone online: Luvios and Salad queue tank; support is crowded', () => {
     const fiveV5 = assemble(ROSTER.filter((p) => !p.locked)).modes.find((m) => m.mode === '5v5')!;
     const [tank, damage, support] = fiveV5.coverage!;
-    expect(tank).toMatchObject({ role: 'tank', queuers: ['luvios'], status: 'thin' });
+    expect(tank).toMatchObject({ role: 'tank', queuers: ['luvios', 'salad'], status: 'ok' });
     expect(damage).toMatchObject({ role: 'damage', status: 'ok' });
     expect(damage!.queuers).toEqual(['luvios', 'sairussy', 'sini', 'goog']);
-    expect(support).toMatchObject({ role: 'support', status: 'crowded', onlyThisRole: ['staple', 'salad'] });
+    expect(support).toMatchObject({ role: 'support', status: 'crowded', onlyThisRole: ['staple'] });
   });
 
-  it('nobody queueing tank: flagged, but 5v5 still beats a 6v6 that leaves Salad out', () => {
-    const squad = pick('staple', 'sairussy', 'sini', 'salad', 'goog');
-    expect(roleCoverage(squad, '5v5')![0]).toMatchObject({ role: 'tank', status: 'none' });
-    const result = assemble(squad);
+  it('Staple, Sairussy, Sini, Salad and Goog: Salad can tank, so 5v5 works and wins', () => {
+    const result = assemble(pick('staple', 'sairussy', 'sini', 'salad', 'goog'));
     const fiveV5 = result.modes.find((m) => m.mode === '5v5')!;
-    const sixV6 = result.modes.find((m) => m.mode === '6v6')!;
+    expect(fiveV5.rolesWork).toBe(true);
+    expect(fiveV5.assignments![0]!.slots.find((s) => s.playerId === 'salad')!.role).toBe('tank');
+    expect(result.recommended).toBe('5v5');
+  });
+
+  it('a five-stack nobody queues tank for is a warning, not a fail, and beats leaving a friend out', () => {
+    // Hypothetical fifth DPS/support player, since everyone real who plays 5v5
+    // without Luvios now includes Salad.
+    const extra: Player = { ...P.goog!, id: 'goog-2', name: 'Goog 2' };
+    const squad = [...pick('staple', 'sairussy', 'sini', 'goog'), extra];
+    expect(roleCoverage(squad, '5v5')![0]).toMatchObject({ role: 'tank', status: 'none' });
+    const fiveV5 = assemble(squad).modes.find((m) => m.mode === '5v5')!;
     expect(fiveV5.rolesWork).toBe(false);
     expect(fiveV5.viable).toBe(true);
-    expect(sixV6.percent).toBe(64); // 4 of 5 can play, squared
-    expect(result.recommended).toBe('5v5');
   });
 
   it('6v6 and Mystery Heroes have no role slots or coverage', () => {

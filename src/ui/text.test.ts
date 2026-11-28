@@ -26,15 +26,17 @@ describe('exclusion text', () => {
 
 describe('squad notes', () => {
   it('Luvios as only tank: rotation warning; crowded support names who only queues support', () => {
-    const notes = notesFor(['luvios', 'staple', 'salad', 'sini'], '5v5');
+    const notes = notesFor(['luvios', 'staple', 'sini'], '5v5');
     expect(notes.map((n) => n.title)).toContain('Tank rotation required');
-    const support = notes.find((n) => n.title === 'Support congestion');
-    // Four players queue support for two slots: not "crowded" (needs > 4).
-    expect(support).toBeUndefined();
+    // Three players queue support for two slots: not "crowded" (needs > 4).
+    expect(notes.find((n) => n.title === 'Support congestion')).toBeUndefined();
+
+    // With Salad also able to tank, Luvios isn't the only tank: no rotation warning.
+    expect(titles(['luvios', 'staple', 'salad', 'sini'], '5v5')).not.toContain('Tank rotation required');
 
     const everyone = notesFor(['luvios', 'staple', 'sairussy', 'sini', 'salad', 'goog'], '5v5');
     expect(everyone.find((n) => n.title === 'Support congestion')?.message).toBe(
-      'The support queue is looking suspiciously crowded. Staple and Salad only queue support.',
+      'The support queue is looking suspiciously crowded. Staple only queues support.',
     );
   });
 

@@ -11,7 +11,7 @@ import type { Player, RolePreferences } from '../model/types';
  * 5v5 is Role Queue: each player's 5v5 roles are exactly what they QUEUE
  * for. A role they don't queue is `never` (they can't be given it there).
  *   Luvios: all · Sairussy: damage, support · Staple: support
- *   Goog: damage, support · Sini: damage, support · Salad: support
+ *   Goog: damage, support · Sini: damage, support · Salad: tank, support
  */
 
 const any = (over: Partial<RolePreferences> = {}): RolePreferences => ({
@@ -97,10 +97,10 @@ export const ROSTER: readonly Player[] = [
     status: 'Support main (mostly).',
     modes: { '5v5': 'yes', '6v6': 'never', mystery: 'never' },
     roles: {
-      '5v5': { tank: 'never', damage: 'never', support: 'strongly-preferred' },
+      '5v5': { tank: 'willing', damage: 'never', support: 'strongly-preferred' },
     },
     noAutoAssign: [],
-    notes: '5v5 only. Queues support only.',
+    notes: '5v5 only. Queues tank and support; strongly prefers support.',
     appearance: { initials: 'SL', avatarColor: '#6aa84f', bannerColor: '#2c4a22' },
   },
   {

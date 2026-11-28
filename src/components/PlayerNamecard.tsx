@@ -47,9 +47,16 @@ export function PlayerNamecard({ player, availability, onToggle }: Props) {
             : 'border-transparent bg-panel-2 hover:border-highlight/50',
       ].join(' ')}
       style={
-        !locked && !selected
-          ? { backgroundImage: `linear-gradient(90deg, transparent 40%, ${player.appearance.bannerColor})` }
-          : undefined
+        player.appearance.bannerUrl && !locked
+          ? {
+              // Custom banner image, faded in from the left so text stays readable.
+              backgroundImage: `linear-gradient(90deg, rgba(27,35,54,0.95) 35%, rgba(27,35,54,0.35)), url("${player.appearance.bannerUrl}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
+          : !locked && !selected
+            ? { backgroundImage: `linear-gradient(90deg, transparent 40%, ${player.appearance.bannerColor})` }
+            : undefined
       }
     >
       <span className="relative m-1.5 shrink-0">

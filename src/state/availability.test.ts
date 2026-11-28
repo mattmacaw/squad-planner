@@ -19,6 +19,11 @@ describe('availability', () => {
     expect(reduce(on, { type: 'toggle', id: 'sini' }).sini).toEqual({ online: false, selected: false });
   });
 
+  it('forgets a removed player', () => {
+    const on = reduce(start, { type: 'toggle', id: 'jamie' });
+    expect(reduce(on, { type: 'forget', id: 'jamie' }).jamie).toBeUndefined();
+  });
+
   it('cannot select Ray', () => {
     const state = reduce(start, { type: 'toggle', id: 'ray' });
     expect(state).toBe(start);

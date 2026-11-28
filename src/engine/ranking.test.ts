@@ -8,12 +8,11 @@ const pick = (...ids: string[]) => ids.map((id) => P[id]!);
 const ACTIVE = ROSTER.filter((p) => !p.locked);
 
 describe('combination generation', () => {
-  it('acceptance A (queue lists): five full 5v5 squads, all with Luvios, and one five-player 6v6 squad', () => {
+  it('acceptance A: six distinct full 5v5 squads and one five-player 6v6 squad', () => {
     const { byMode } = recommend(ACTIVE);
     const full5v5 = byMode['5v5'].filter((c) => c.size === 5);
-    expect(full5v5).toHaveLength(5);
-    expect(full5v5.every((c) => c.playerIds.includes('luvios'))).toBe(true);
-    expect(new Set(full5v5.map((c) => c.key)).size).toBe(5);
+    expect(full5v5).toHaveLength(6);
+    expect(new Set(full5v5.map((c) => c.key)).size).toBe(6);
 
     const top6v6 = byMode['6v6'][0]!;
     expect(top6v6.playerIds).toEqual(['goog', 'jamie', 'sairussy', 'sini', 'staple']);

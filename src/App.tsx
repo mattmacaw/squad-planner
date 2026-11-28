@@ -6,15 +6,19 @@ import { availabilityReducer, initialAvailability, selectedPlayers, type Availab
 import { SocialPanel } from './components/SocialPanel';
 import { AssembleScreen } from './components/AssembleScreen';
 import { CombinationsScreen } from './components/CombinationsScreen';
+import { SettingsScreen } from './components/SettingsScreen';
+import { rosterReducer } from './state/roster';
 
-type Screen = 'assemble' | 'combinations';
+type Screen = 'assemble' | 'combinations' | 'settings';
 const SCREENS: { id: Screen; label: string }[] = [
   { id: 'assemble', label: 'Assemble' },
   { id: 'combinations', label: 'Combinations' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 export default function App() {
-  const players = ROSTER;
+  // Editable for this session only; a refresh restores the built-in roster.
+  const [players, rosterDispatch] = useReducer(rosterReducer, ROSTER);
   const [availability, dispatch] = useReducer(
     (state: ReturnType<typeof initialAvailability>, action: AvailabilityAction) =>
       availabilityReducer(state, action, players),
@@ -79,8 +83,19 @@ export default function App() {
           <main className="flex-1 overflow-y-auto p-6 md:p-10">
             {screen === 'assemble' ? (
               <AssembleScreen result={assembled} playersById={playersById} />
-            ) : (
+            ) : screen === 'combinations' ? (
               <CombinationsScreen online={selected} playersById={playersById} />
+            ) : (
+              <SettingsScreen
+                players={players}
+                onAdd={(player) => rosterDispatch({ type: 'add', player })}
+                onUpdate={(id, patch) => rosterDispatch({ type: 'update', id, patch })}
+                onRemove={(id) => {
+                  rosterDispatch({ type: 'remove', id });
+                  dispatch({ type: 'forget', id });
+                }}
+                onReset={() => rosterDispatch({ type: 'reset', roster: ROSTER })}
+              />
             )}
           </main>
           <footer className="shrink-0 px-4 py-2 text-xs text-text-light/75 md:px-10">

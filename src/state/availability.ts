@@ -17,7 +17,9 @@ export type AvailabilityState = Record<string, Availability>;
 export type AvailabilityAction =
   | { type: 'toggle'; id: string }
   | { type: 'select-all' }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  /** A player was removed from the roster: drop their availability. */
+  | { type: 'forget'; id: string };
 
 const OFF: Availability = { online: false, selected: false };
 const ON: Availability = { online: true, selected: true };
@@ -42,6 +44,10 @@ export function availabilityReducer(
       return Object.fromEntries(players.map((p) => [p.id, p.locked ? OFF : ON]));
     case 'clear':
       return initialAvailability(players);
+    case 'forget': {
+      const { [action.id]: _removed, ...rest } = state;
+      return rest;
+    }
   }
 }
 
