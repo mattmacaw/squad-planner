@@ -14,7 +14,7 @@
   --color-warning: #ff7929;
   --color-offline: #778092;
 
-  /* Real webfonts (Barlow Condensed / Barlow, OFL) arrive in the styling pass. */
+  /* Barlow Condensed / Barlow (OFL), bundled via @fontsource in main.tsx. */
   --font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
   --font-sans: 'Barlow', 'Roboto', system-ui, sans-serif;
 }
