@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MODES } from '../config/modes';
 import type { AssembleResult } from '../engine';
 import type { ModeId, Player } from '../model/types';
-import { compromiseNote, coverageNote, exclusionText, type Note } from '../ui/text';
+import { exclusionText, squadNotes } from '../ui/text';
 import { WarningList } from './WarningStrip';
 import { CantJoinCard } from './CantJoinCard';
 import { GameModeTile } from './GameModeTile';
@@ -19,7 +19,6 @@ export function AssembleScreen({ result, playersById }: Props) {
   const { onlineCount, modes, recommended, noGroupPossible } = result;
   const activeMode = picked ?? recommended ?? null;
   const active = modes.find((m) => m.mode === activeMode);
-  const name = (id: string) => playersById[id]?.name ?? id;
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,12 +66,13 @@ export function AssembleScreen({ result, playersById }: Props) {
 
           <WarningList
             label="Squad notes"
-            notes={[
-              ...(active.coverage ?? []).map((c) =>
-                coverageNote(c, (id) => playersById[id], active.playerIds.length),
-              ),
-              ...active.compromises.map((c) => compromiseNote(c, name)),
-            ].filter((n): n is Note => n !== null)}
+            notes={squadNotes(
+              active.playerIds.map((id) => playersById[id]).filter((p): p is Player => Boolean(p)),
+              active.mode,
+              active.coverage,
+              active.compromises,
+              { quips: true },
+            )}
           />
 
           {active.excluded.length > 0 && (

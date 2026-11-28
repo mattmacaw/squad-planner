@@ -88,6 +88,7 @@ export const ROSTER: readonly Player[] = [
     },
     noAutoAssign: [],
     notes: 'Will play any mode. Queues damage and support in 5v5; any role elsewhere. Prefers damage.',
+    quips: { any: 'has no objections.' },
     appearance: { initials: 'SI', avatarColor: '#c94f6d', bannerColor: '#55243a' },
   },
   {
@@ -115,6 +116,7 @@ export const ROSTER: readonly Player[] = [
     noAutoAssign: [],
     notes:
       'Will play any mode — the only one who actually enjoys Mystery Heroes. Damage or support anywhere. Will not tank in 5v5; prefers not to tank in 6v6 but will.',
+    quips: { any: 'is just happy to be here.', mystery: 'is the only one excited about this.' },
     appearance: { initials: 'GO', avatarColor: '#e0b33a', bannerColor: '#5c4a1a' },
   },
   {

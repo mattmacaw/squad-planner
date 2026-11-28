@@ -12,7 +12,7 @@ import {
 } from '../engine';
 import type { ModeId, Player } from '../model/types';
 import { ROLE_LABEL } from '../ui/playerSummary';
-import { compromiseNote, coverageNote, exclusionText, type Note } from '../ui/text';
+import { exclusionText, squadNotes } from '../ui/text';
 import { WarningList } from './WarningStrip';
 import { PlayerAvatar } from './PlayerAvatar';
 
@@ -167,10 +167,7 @@ function CombinationRow({
           <WarningList
             compact
             label="Line-up notes"
-            notes={[
-              ...(coverage ?? []).map((c) => coverageNote(c, (id) => playersById[id], combo.size)),
-              ...compromises.map((c) => compromiseNote(c, name)),
-            ].filter((n): n is Note => n !== null)}
+            notes={squadNotes(group, combo.mode, coverage, compromises)}
           />
           {combo.exclusions.map((e) => {
             const p = playersById[e.playerId];

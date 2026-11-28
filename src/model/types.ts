@@ -69,6 +69,12 @@ export interface Player {
   locked?: string;
   /** Plain-English summary from the spec, shown on the profile. */
   notes: string;
+  /**
+   * Optional happy one-liners (completing "<Name> …") shown when the player
+   * is in a squad and making no compromises. A mode-specific line wins over
+   * `any`.
+   */
+  quips?: Partial<Record<ModeId | 'any', string>>;
   appearance: PlayerAppearance;
 }
 
@@ -88,4 +94,6 @@ export interface ModeConfig {
    * ranking priority (Mystery Heroes — user decision).
    */
   alwaysLast?: boolean;
+  /** Heroes are assigned at random, so role preferences don't apply. */
+  randomHeroes?: boolean;
 }
