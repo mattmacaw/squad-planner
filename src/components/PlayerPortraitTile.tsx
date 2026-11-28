@@ -8,39 +8,56 @@ import { RoleIcon } from './RoleIcon';
 interface Props {
   /** null = an open slot for a random player. */
   player: Player | null;
+  /** The slot's role, or null for unlabelled slots (Mystery Heroes, unplaced). */
   role: Role | null;
   status?: SlotStatus;
-  /** Roles this player queues for (Role Queue modes). */
+  /** Roles this player queues for; 2+ gets a FLEX tag. */
   queued?: Role[];
 }
 
 /**
- * Portrait tile in a lineup. Anything not settled (unconfirmed, reluctant,
- * take-turns) gets a dashed orange border so it never looks final.
+ * One lineup slot, filling its grid column. Placement is a best fit, not an
+ * instruction: anything not settled (unconfirmed, reluctant, take turns)
+ * gets a dashed orange border so it never looks final.
  */
 export function PlayerPortraitTile({ player, role, status = 'confirmed', queued }: Props) {
   const unsettled = status === 'unconfirmed' || status === 'reluctant' || status === 'rotation';
   const badge = SLOT_STATUS_LABEL[status];
+  const flex = (queued?.length ?? 0) > 1;
 
   return (
     <li
       className={[
-        'flex w-36 shrink-0 flex-col items-center gap-2 border-2 p-3',
+        'flex min-w-0 flex-col items-center gap-2 border-2 p-2 sm:p-3',
         player ? 'bg-panel' : 'border-dashed border-offline/60 bg-panel/40',
         player && (unsettled ? 'border-dashed border-warning' : 'border-panel-2'),
       ].join(' ')}
     >
       {role && (
-        <span className="font-display text-sm font-bold tracking-wider text-highlight uppercase">{ROLE_LABEL[role]}</span>
+        <span className="flex items-center gap-1 font-display text-sm font-bold tracking-wider text-highlight uppercase">
+          <RoleIcon role={role} size={14} />
+          {ROLE_LABEL[role]}
+        </span>
       )}
+
       {player ? (
         <>
-          <PlayerAvatar player={player} size={88} />
-          <span className="font-display text-lg leading-none font-bold uppercase">{player.name}</span>
+          <span className="relative w-full">
+            <PlayerAvatar player={player} size="fill" />
+            {flex && (
+              <span className="absolute top-1 right-1 bg-nav/85 px-1.5 font-display text-xs font-bold tracking-wider text-highlight uppercase">
+                Flex
+              </span>
+            )}
+          </span>
+          <span className="max-w-full truncate font-display text-lg leading-none font-bold uppercase">{player.name}</span>
           {queued && (
-            <span className="flex gap-1.5 text-highlight" aria-label={`Queues ${queued.map((r) => ROLE_LABEL[r]).join(', ')}`}>
+            <span
+              className="flex gap-1.5 text-text-dark/70"
+              aria-label={`Queues ${queued.map((r) => ROLE_LABEL[r]).join(', ')}`}
+            >
               {queued.map((r) => (
-                <RoleIcon key={r} role={r} size={18} />
+                <RoleIcon key={r} role={r} size={16} className={r === role ? 'text-highlight' : ''} />
               ))}
             </span>
           )}
@@ -50,10 +67,10 @@ export function PlayerPortraitTile({ player, role, status = 'confirmed', queued 
         </>
       ) : (
         <>
-          <span className="flex h-[88px] w-[88px] items-center justify-center border-2 border-dashed border-offline/60 text-3xl text-offline">
+          <span className="flex aspect-square w-full items-center justify-center border-2 border-dashed border-offline/60 text-3xl text-offline">
             ?
           </span>
-          <span className="font-display text-lg leading-none font-bold text-offline uppercase">Open slot</span>
+          <span className="font-display text-base leading-none font-bold text-offline uppercase sm:text-lg">Open slot</span>
         </>
       )}
     </li>

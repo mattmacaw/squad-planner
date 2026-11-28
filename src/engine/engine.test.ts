@@ -38,7 +38,7 @@ describe('role assignment', () => {
   });
 
   it('returns no roles for modes without a fixed composition', () => {
-    const [only, ...rest] = assignRoles(pick('jamie', 'staple'), MODES['6v6']);
+    const [only, ...rest] = assignRoles(pick('sini', 'goog'), MODES.mystery);
     expect(rest).toHaveLength(0);
     expect(only!.slots.every((s) => s.role === null && s.status === 'flex')).toBe(true);
     expect(only!.openSlots).toBeNull();

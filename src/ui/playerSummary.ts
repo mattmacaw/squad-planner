@@ -30,6 +30,11 @@ export function preferredRoles(player: Player): Role[] {
 
 export const ROLE_LABEL: Record<Role, string> = {
   tank: 'Tank',
-  damage: 'Damage',
+  damage: 'DPS',
   support: 'Support',
 };
+
+/** The role as it reads mid-sentence: "tank", "DPS", "support". */
+export function roleWord(role: Role): string {
+  return role === 'damage' ? 'DPS' : ROLE_LABEL[role].toLowerCase();
+}

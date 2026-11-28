@@ -1,7 +1,7 @@
 import { MODES, MODE_ORDER } from '../config/modes';
 import type { Compromise, ExclusionReason, ModeExclusionReason, RoleCoverage, SlotStatus } from '../engine';
 import type { ModeId, Player, Role } from '../model/types';
-import { ROLE_LABEL } from './playerSummary';
+import { ROLE_LABEL, roleWord } from './playerSummary';
 
 /**
  * Display text generated from engine results. Deterministic: same input,
@@ -75,7 +75,7 @@ export function compromiseNote(c: Compromise, name: (id: string) => string): Not
         tone: 'warning',
         icon: c.role,
         title: 'Reluctant',
-        message: `${who} would rather not play ${ROLE_LABEL[c.role].toLowerCase()}.`,
+        message: `${who} would rather not play ${roleWord(c.role)}.`,
       };
     case 'unconfirmed-role':
       return {
@@ -83,7 +83,7 @@ export function compromiseNote(c: Compromise, name: (id: string) => string): Not
         tone: 'info',
         icon: c.role,
         title: 'Unconfirmed',
-        message: `${who} hasn't confirmed they'll play ${ROLE_LABEL[c.role].toLowerCase()}.`,
+        message: `${who} hasn't confirmed they'll play ${roleWord(c.role)}.`,
       };
     case 'rotation':
       return {
@@ -91,7 +91,7 @@ export function compromiseNote(c: Compromise, name: (id: string) => string): Not
         tone: 'warning',
         icon: 'rotation',
         title: `${ROLE_LABEL[c.role]} rotation required`,
-        message: `${who} is not your designated ${ROLE_LABEL[c.role].toLowerCase()} — take turns.`,
+        message: `${who} is not your designated ${roleWord(c.role)} — take turns.`,
       };
   }
 }
@@ -106,7 +106,7 @@ export function coverageNote(
 ): Note | null {
   const name = (id: string) => player(id)?.name ?? id;
   const label = ROLE_LABEL[c.role];
-  const role = label.toLowerCase();
+  const role = roleWord(c.role);
   const names = c.queuers.map(name);
   const key = `coverage-${c.role}`;
 
@@ -178,9 +178,9 @@ export const SLOT_STATUS_LABEL: Record<SlotStatus, string | null> = {
 };
 
 /**
- * Tank picture for open-queue modes (6v6): nobody is forced into a role,
- * but it helps to know who will tank. Not shown for Role Queue (the
- * coverage strip covers it) or random-hero modes (roles don't apply).
+ * Who'll tank, with keenness, for open modes without role slots (6v6).
+ * Not shown for Role Queue (the coverage notes cover it) or random-hero
+ * modes (roles don't apply).
  */
 export function tankNote(group: readonly Player[], mode: ModeId): Note | null {
   const config = MODES[mode];
@@ -248,9 +248,13 @@ export function squadNotes(
 ): Note[] {
   const byId = new Map(group.map((p) => [p.id, p]));
   const name = (id: string) => byId.get(id)?.name ?? id;
+  const tank = tankNote(group, mode);
   const notes: (Note | null)[] = [
-    ...(coverage ?? []).map((c) => coverageNote(c, (id) => byId.get(id), group.length, MODES[mode].capacity)),
-    tankNote(group, mode),
+    // When the tank note speaks for tank, skip the generic tank coverage note.
+    ...(coverage ?? [])
+      .filter((c) => !(tank && c.role === 'tank'))
+      .map((c) => coverageNote(c, (id) => byId.get(id), group.length, MODES[mode].capacity)),
+    tank,
     ...compromises.map((c) => compromiseNote(c, name)),
     flexibilityNote(group),
     ...(options.quips ? quipNotes(group, mode, compromises) : []),

@@ -16,12 +16,14 @@ export const MODES: Record<ModeId, ModeConfig> = {
     id: '6v6',
     label: '6v6',
     capacity: 6,
+    // No role slots for 6v6 (user decision): six unlabelled slots.
     rank: 1,
   },
   mystery: {
     id: 'mystery',
     label: 'Mystery Heroes',
-    capacity: 5,
+    // Always played as 6v6 (user decision); heroes are random, so no roles.
+    capacity: 6,
     // Always bottom of the list: nobody really cares about it except Goog.
     rank: 2,
     alwaysLast: true,

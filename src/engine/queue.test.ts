@@ -37,7 +37,18 @@ describe('5v5 role queue', () => {
     expect(result.recommended).toBe('5v5');
   });
 
-  it('modes without a role queue have no coverage', () => {
+  it('6v6 and Mystery Heroes have no role slots or coverage', () => {
     expect(roleCoverage(pick('sini'), '6v6')).toBeNull();
+    expect(roleCoverage(pick('sini'), 'mystery')).toBeNull();
+    const sixV6 = assemble(pick('staple', 'jamie')).modes.find((m) => m.mode === '6v6')!;
+    expect(sixV6.assignments).toBeNull();
+  });
+});
+
+describe('six-player modes', () => {
+  it('Mystery Heroes is a six-player mode', () => {
+    const mh = assemble(pick('sini', 'goog')).modes.find((m) => m.mode === 'mystery')!;
+    expect(mh.capacity).toBe(6);
+    expect(mh.openSlots).toBe(4);
   });
 });
