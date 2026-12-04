@@ -116,7 +116,7 @@ export const ROSTER: readonly Player[] = [
     noAutoAssign: [],
     notes:
       'Will play any mode — the only one who actually enjoys Mystery Heroes. Damage or support anywhere. Will not tank in 5v5; prefers not to tank in 6v6 but will.',
-    quips: { any: 'is just happy to be here.', mystery: 'is the only one excited about this.' },
+    quips: { any: 'vibes :)', mystery: 'is the only one excited about this.' },
     appearance: { initials: 'GO', avatarColor: '#e0b33a', bannerColor: '#5c4a1a' },
   },
   {

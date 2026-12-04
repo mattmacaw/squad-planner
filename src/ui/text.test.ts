@@ -53,7 +53,7 @@ describe('squad notes', () => {
     const notes = messages(['sini', 'goog'], '5v5');
     expect(notes).toContain('Sini and Goog will play any mode. Pick whatever you like.');
     expect(notes).toContain('Sini has no objections.');
-    expect(notes).toContain('Goog is just happy to be here.');
+    expect(notes).toContain('Goog vibes :)');
   });
 
   it('Goog is the only one excited about Mystery Heroes', () => {
@@ -63,7 +63,7 @@ describe('squad notes', () => {
   it('no happy quip for someone who is compromising', () => {
     // Staple is compromising in 5v5 and has no quip anyway; Goog isn't.
     const notes = messages(['staple', 'goog'], '5v5');
-    expect(notes).toContain('Goog is just happy to be here.');
+    expect(notes).toContain('Goog vibes :)');
     expect(notes.some((m) => m.startsWith('Staple') && m.includes('happy'))).toBe(false);
   });
 

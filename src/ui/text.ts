@@ -25,7 +25,9 @@ export function exclusionText(
     case 'locked':
       return `${player.name} is awaiting a balance patch of unprecedented proportions.`;
     case 'mode-never':
-      return `${player.name} doesn't play ${modeLabel}.`;
+      return player.cantJoinNote
+        ? `${player.name} ${player.cantJoinNote}`
+        : `${player.name} doesn't play ${modeLabel}.`;
     case 'mode-unknown':
       return `${player.name} hasn't said whether they play ${modeLabel}.`;
     case 'last-resort':

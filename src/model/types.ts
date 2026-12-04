@@ -67,6 +67,12 @@ export interface Player {
   noAutoAssign: Role[];
   /** When set, the player can't be selected; the string is shown as the reason. */
   locked?: string;
+  /**
+   * Optional reason shown on their "Can't join" card instead of "doesn't
+   * play <mode>", completing "<Name> …" (e.g. a temporary "is only playing
+   * 5v5 this weekend.").
+   */
+  cantJoinNote?: string;
   /** Plain-English summary from the spec, shown on the profile. */
   notes: string;
   /**

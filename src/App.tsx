@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { Users, X } from 'lucide-react';
 import { ROSTER } from './data/roster';
+import { withOverrides } from './data/overrides';
+
+// Built-in roster plus any temporary, dated overrides (e.g. a weekend-only change).
+const STARTING_ROSTER = withOverrides(ROSTER);
 import { assemble } from './engine';
 import { availabilityReducer, initialAvailability, selectedPlayers, type AvailabilityAction } from './state/availability';
 import { SocialPanel } from './components/SocialPanel';
@@ -14,7 +18,7 @@ import { TriangleBackdrop } from './components/TriangleBackdrop';
 
 export default function App() {
   // Editable for this session only; a refresh restores the built-in roster.
-  const [players, rosterDispatch] = useReducer(rosterReducer, ROSTER);
+  const [players, rosterDispatch] = useReducer(rosterReducer, STARTING_ROSTER);
   const [availability, dispatch] = useReducer(
     (state: ReturnType<typeof initialAvailability>, action: AvailabilityAction) =>
       availabilityReducer(state, action, players),
@@ -73,7 +77,7 @@ export default function App() {
                   rosterDispatch({ type: 'remove', id });
                   dispatch({ type: 'forget', id });
                 }}
-                onReset={() => rosterDispatch({ type: 'reset', roster: ROSTER })}
+                onReset={() => rosterDispatch({ type: 'reset', roster: STARTING_ROSTER })}
               />
             )}
           </main>
