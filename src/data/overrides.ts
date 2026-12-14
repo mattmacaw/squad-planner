@@ -13,19 +13,20 @@ export interface Override {
   apply: (p: Player) => Player;
 }
 
-export const OVERRIDES: readonly Override[] = [
-  {
-    // Weekend of 5–6 Dec 2026: Goog is only playing 5v5.
-    playerId: 'goog',
-    until: '2026-12-06',
-    apply: (p) => ({
-      ...p,
-      status: '5v5 only this weekend.',
-      modes: { ...p.modes, '6v6': 'never', mystery: 'never' },
-      cantJoinNote: 'is only playing 5v5 this weekend.',
-    }),
-  },
-];
+/*
+ * None active right now. Example (Goog, 5–6 Dec 2026):
+ *   {
+ *     playerId: 'goog',
+ *     until: '2026-12-06',
+ *     apply: (p) => ({
+ *       ...p,
+ *       status: '5v5 only this weekend.',
+ *       modes: { ...p.modes, '6v6': 'never', mystery: 'never' },
+ *       cantJoinNote: 'is only playing 5v5 this weekend.',
+ *     }),
+ *   },
+ */
+export const OVERRIDES: readonly Override[] = [];
 
 /** Today's date as YYYY-MM-DD in local time. */
 export function localDate(now: Date = new Date()): string {
